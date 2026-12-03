@@ -7,7 +7,8 @@
 # rules: coal gives five points and gold gives one point after its dirt is cleared.
 # feedback: mining sounds, coal cracks, gold particles, and counters show progress.
 # freedom: choose where to dig and which ore to collect without a time limit.
-# beta plans: add a five-piece bag, a shop, and rarer ores deeper underground.
+# rules: the bag holds five pieces of coal and gold together.
+# beta plans: add a shop and rarer ores deeper underground.
 # project by Vaishnav Evuri, adapted from Chris Cozort's classroom engine.
 # original tutorial credit: Chris Bradfield at Kids Can Code.
 # class source: https://github.com/ccozort/cozort_chris_ICP_featherblade
@@ -155,7 +156,12 @@ class Game:
         self.draw_text(f"Coal:{self.player.coal_count}", 22, WHITE, 780, 34)
         # remind the player how to move and dig
         self.draw_text("Arrow keys: move and face a block    Space: mine", 18, WHITE, WIDTH/2, 62)
-        self.draw_text(f"FPS:{self.clock.get_fps():.0f}", 16, WHITE, 925, 38)
+        # show the total ore carried and the five-piece bag limit
+        bag_count = self.player.coins + self.player.coal_count
+        self.draw_text(f"Bag:{bag_count}/{self.player.bag_limit}", 20, WHITE, 925, 36)
+        # explain why more ore cannot be collected yet
+        if bag_count >= self.player.bag_limit:
+            self.draw_text("Bag full - selling will be added next", 20, WHITE, WIDTH/2, 92)
         pg.display.flip()
     # run the update method for every sprite in the group
     def update(self):

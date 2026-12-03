@@ -61,6 +61,8 @@ class Player(Sprite):
         self.coins = 0
         # start each round with no coal mined
         self.coal_count = 0
+        # carry up to five pieces of coal and gold together
+        self.bag_limit = 5
         self.image = self.idle_frames[self.current_frame]
         self.rect = self.image.get_rect()
         # start with no movement in either direction
@@ -161,6 +163,9 @@ class Player(Sprite):
         # dig out the dirt covering a nugget before collecting it
         hits = [coin for coin in hits if not any(coin.rect.colliderect(wall.rect)
                 for wall in self.game.all_walls)]
+        # leave extra gold on the map when the bag is full
+        space_left = self.bag_limit - self.coins - self.coal_count
+        hits = hits[:max(0, space_left)]
         for coin in hits:
             coin.kill()
         # count every coin collected, even if two are touched together
@@ -284,6 +289,10 @@ class Coal(Sprite):
         self.rect = self.image.get_rect(topleft=(x * TILESIZE, y * TILESIZE))
 
     def mine(self):
+        # leave the coal in place when there is no room in the bag
+        player = self.game.player
+        if player.coins + player.coal_count >= player.bag_limit:
+            return
         self.hits += 1
         self.game.pickup_snd.play()
         # draw another crack after each hit
