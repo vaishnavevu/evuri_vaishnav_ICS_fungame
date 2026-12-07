@@ -8,7 +8,8 @@
 # feedback: mining sounds, coal cracks, gold particles, and counters show progress.
 # freedom: choose where to dig and which ore to collect without a time limit.
 # rules: the bag holds five pieces of coal and gold together.
-# beta plans: add a shop and rarer ores deeper underground.
+# shop: press E at the surface shop to sell coal for $5 and gold for $10.
+# beta plans: add rarer ores deeper underground.
 # project by Vaishnav Evuri, adapted from Chris Cozort's classroom engine.
 # original tutorial credit: Chris Bradfield at Kids Can Code.
 # class source: https://github.com/ccozort/cozort_chris_ICP_featherblade
@@ -76,6 +77,9 @@ class Game:
         self.load_data('level1.txt')
         # start the new round with no points
         self.score = 0
+        # use a simple shop area on the grass
+        self.shop_rect = pg.Rect(96, 120, 160, 64)
+        self.shop_message = "Coal $5  Gold $10"
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
         # keep dirt and coal together for the spacebar mining check
@@ -147,21 +151,28 @@ class Game:
         for x in range(32, WIDTH - 32, 64):
             pg.draw.line(self.screen, (96, 151, 64), (x, 110), (x + 3, 102), 2)
             pg.draw.line(self.screen, (96, 151, 64), (x + 20, 175), (x + 23, 167), 2)
+        # draw the shop before the player so the player stays visible
+        pg.draw.rect(self.screen, (139, 89, 45), self.shop_rect)
+        pg.draw.rect(self.screen, GOLD, self.shop_rect, 3)
+        self.draw_text("SHOP - E to sell", 18, WHITE, self.shop_rect.centerx, 123)
         self.all_sprites.draw(self.screen)
         # keep the counters on a dark strip above the play area
         pg.draw.rect(self.screen, BGCOLOR, (32, 32, WIDTH - 64, 56))
-        self.draw_text(f"Score:{self.score}", 22, WHITE, 130, 34)
-        self.draw_text(f"High Score:{self.high_score}", 22, WHITE, 330, 34)
-        self.draw_text(f"Gold nuggets:{self.player.coins}", 22, WHITE, 570, 34)
-        self.draw_text(f"Coal:{self.player.coal_count}", 22, WHITE, 780, 34)
+        self.draw_text(f"Score:{self.score}", 20, WHITE, 100, 34)
+        self.draw_text(f"High Score:{self.high_score}", 20, WHITE, 270, 34)
+        self.draw_text(f"Gold nuggets:{self.player.coins}", 20, WHITE, 450, 34)
+        self.draw_text(f"Coal:{self.player.coal_count}", 20, WHITE, 620, 34)
+        self.draw_text(f"Money:{self.player.money}", 20, GOLD, 780, 34)
         # remind the player how to move and dig
-        self.draw_text("Arrow keys: move and face a block    Space: mine", 18, WHITE, WIDTH/2, 62)
+        self.draw_text("Arrow keys: move    Space: mine    E: sell at shop", 18, WHITE, WIDTH/2, 62)
         # show the total ore carried and the five-piece bag limit
         bag_count = self.player.coins + self.player.coal_count
         self.draw_text(f"Bag:{bag_count}/{self.player.bag_limit}", 20, WHITE, 925, 36)
-        # explain why more ore cannot be collected yet
-        if bag_count >= self.player.bag_limit:
-            self.draw_text("Bag full - selling will be added next", 20, WHITE, WIDTH/2, 92)
+        # show prices or the sale result when standing at the shop
+        if self.shop_rect.collidepoint(self.player.rect.center):
+            self.draw_text(self.shop_message, 20, WHITE, WIDTH/2, 92)
+        elif bag_count >= self.player.bag_limit:
+            self.draw_text("Bag full - return to the shop", 20, WHITE, WIDTH/2, 92)
         pg.display.flip()
     # run the update method for every sprite in the group
     def update(self):

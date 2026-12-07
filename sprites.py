@@ -63,6 +63,9 @@ class Player(Sprite):
         self.coal_count = 0
         # carry up to five pieces of coal and gold together
         self.bag_limit = 5
+        # keep money earned from selling separate from the score
+        self.money = 0
+        self.sell_pressed = False
         self.image = self.idle_frames[self.current_frame]
         self.rect = self.image.get_rect()
         # start with no movement in either direction
@@ -107,6 +110,24 @@ class Player(Sprite):
         if keys[pg.K_SPACE] and not self.mine_pressed:
             self.mine_block()
         self.mine_pressed = keys[pg.K_SPACE]
+        # sell once per press while standing at the surface shop
+        if keys[pg.K_e] and not self.sell_pressed:
+            self.sell_ore()
+        self.sell_pressed = keys[pg.K_e]
+
+    def sell_ore(self):
+        # only sell when the player is inside the shop area
+        if not self.game.shop_rect.collidepoint(self.rect.center):
+            return
+        value = self.coal_count * 5 + self.coins * 10
+        if value > 0:
+            self.money += value
+            self.coal_count = 0
+            self.coins = 0
+            self.game.pickup_snd.play()
+            self.game.shop_message = f"Sold ore for ${value}"
+        else:
+            self.game.shop_message = "Your bag is empty"
 
     def mine_block(self):
         # check a short distance in front of the player
