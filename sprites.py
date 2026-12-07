@@ -325,3 +325,18 @@ class Coal(Sprite):
             # count the coal after the whole block breaks
             self.game.player.coal_count += 1
             self.kill()
+
+
+# rare ore is visible for beta, but mining and selling are still to do
+class RareOre(Sprite):
+    def __init__(self, game, x, y):
+        # keep it solid until the mining feature is finished
+        self.groups = game.all_sprites, game.all_walls
+        Sprite.__init__(self, self.groups)
+        # draw a blue gem inside a stone block
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image.fill(STONE)
+        pg.draw.rect(self.image, STONE_EDGE, self.image.get_rect(), 2)
+        pg.draw.polygon(self.image, (70, 210, 240), [(16, 4), (27, 14), (16, 28), (5, 14)])
+        pg.draw.line(self.image, WHITE, (16, 7), (9, 14), 2)
+        self.rect = self.image.get_rect(topleft=(x * TILESIZE, y * TILESIZE))

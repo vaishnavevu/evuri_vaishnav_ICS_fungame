@@ -9,7 +9,7 @@
 # freedom: choose where to dig and which ore to collect without a time limit.
 # rules: the bag holds five pieces of coal and gold together.
 # shop: press E at the surface shop to sell coal for $5 and gold for $10.
-# beta plans: add rarer ores deeper underground.
+# beta plans: finish mining and selling the rare ore at the bottom.
 # project by Vaishnav Evuri, adapted from Chris Cozort's classroom engine.
 # original tutorial credit: Chris Bradfield at Kids Can Code.
 # class source: https://github.com/ccozort/cozort_chris_ICP_featherblade
@@ -100,6 +100,9 @@ class Game:
                 # place coal wherever the map has a K
                 if tile == "K":
                     Coal(self, col, row)
+                # place unfinished rare ore near the bottom
+                if tile == "R":
+                    RareOre(self, col, row)
                 # place gold inside dirt so it has to be dug out
                 if tile == "C":
                     Dirt(self, col, row)
