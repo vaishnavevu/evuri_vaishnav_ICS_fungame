@@ -125,9 +125,6 @@ class Player(Sprite):
             self.coal_count = 0
             self.coins = 0
             self.game.pickup_snd.play()
-            self.game.shop_message = f"Sold ore for ${value}"
-        else:
-            self.game.shop_message = "Your bag is empty"
 
     def mine_block(self):
         # check a short distance in front of the player
