@@ -61,7 +61,9 @@ class Player(Sprite):
         self.coins = 0
         # start each round with no coal mined
         self.coal_count = 0
-        # carry up to five pieces of coal and gold together
+        # start each round with no blue ore mined
+        self.rare_count = 0
+        # carry up to five pieces of all ores together
         self.bag_limit = 5
         # keep money earned from selling separate from the score
         self.money = 0
@@ -119,11 +121,12 @@ class Player(Sprite):
         # only sell when the player is inside the shop area
         if not self.game.shop_rect.collidepoint(self.rect.center):
             return
-        value = self.coal_count * 5 + self.coins * 10
+        value = self.coal_count * 5 + self.coins * 10 + self.rare_count * 25
         if value > 0:
             self.money += value
             self.coal_count = 0
             self.coins = 0
+            self.rare_count = 0
             self.game.pickup_snd.play()
 
     def mine_block(self):
@@ -182,7 +185,7 @@ class Player(Sprite):
         hits = [coin for coin in hits if not any(coin.rect.colliderect(wall.rect)
                 for wall in self.game.all_walls)]
         # leave extra gold on the map when the bag is full
-        space_left = self.bag_limit - self.coins - self.coal_count
+        space_left = self.bag_limit - self.coins - self.coal_count - self.rare_count
         hits = hits[:max(0, space_left)]
         for coin in hits:
             coin.kill()
@@ -309,7 +312,7 @@ class Coal(Sprite):
     def mine(self):
         # leave the coal in place when there is no room in the bag
         player = self.game.player
-        if player.coins + player.coal_count >= player.bag_limit:
+        if player.coins + player.coal_count + player.rare_count >= player.bag_limit:
             return
         self.hits += 1
         self.game.pickup_snd.play()
@@ -324,12 +327,14 @@ class Coal(Sprite):
             self.kill()
 
 
-# rare ore is visible for beta, but mining and selling are still to do
+# blue ore takes five hits to collect and sells for $25
 class RareOre(Sprite):
     def __init__(self, game, x, y):
-        # keep it solid until the mining feature is finished
-        self.groups = game.all_sprites, game.all_walls
+        # draw the ore and include it in collision and mining checks
+        self.groups = game.all_sprites, game.all_walls, game.all_mineable
         Sprite.__init__(self, self.groups)
+        self.game = game
+        self.hits = 0
         # draw a blue gem inside a stone block
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image.fill(STONE)
@@ -337,3 +342,17 @@ class RareOre(Sprite):
         pg.draw.polygon(self.image, (70, 210, 240), [(16, 4), (27, 14), (16, 28), (5, 14)])
         pg.draw.line(self.image, WHITE, (16, 7), (9, 14), 2)
         self.rect = self.image.get_rect(topleft=(x * TILESIZE, y * TILESIZE))
+
+    def mine(self):
+        # leave the ore in place when the bag is full
+        player = self.game.player
+        if player.coins + player.coal_count + player.rare_count >= player.bag_limit:
+            return
+        self.hits += 1
+        self.game.pickup_snd.play()
+        # add a crack for each hit
+        pg.draw.line(self.image, WHITE, (16, 4), (5 * self.hits, 28), 2)
+        if self.hits == 5:
+            # collect one blue ore and clear the block
+            player.rare_count += 1
+            self.kill()

@@ -1,15 +1,13 @@
 # Pocket Mine design goals
-# 1. map and collisions: explore grass above ground and dig tunnels through dirt.
-# 2. mining controls: face a block with the arrows and press space to mine it.
-# 3. scoring and feedback: collect ore, update counters, and show cracks and particles.
 # goal: collect coal and gold to increase the score and beat the saved high score.
 # rules: dirt takes one press, coal takes three hits, and stone walls cannot break.
-# rules: coal gives five points and gold gives one point after its dirt is cleared.
+# rules: coal gives five points and gold gives one point.
 # feedback: mining sounds, coal cracks, gold particles, and counters show progress.
 # freedom: choose where to dig and which ore to collect without a time limit.
-# rules: the bag holds five pieces of coal and gold together.
-# shop: press E at the surface shop to sell coal for $5 and gold for $10.
-# beta plans: finish mining and selling the rare ore at the bottom.
+# rules: the bag holds five pieces of coal, gold, and blue ore together.
+# rules: blue ore takes five hits to collect.
+# shop: press E at the surface shop to sell coal for $5, gold for $10, and blue ore for $25.
+# beta plans: add tools to buy with money, add tools
 # project by Vaishnav Evuri, adapted from Chris Cozort's classroom engine.
 # original tutorial credit: Chris Bradfield at Kids Can Code.
 # class source: https://github.com/ccozort/cozort_chris_ICP_featherblade
@@ -26,7 +24,6 @@ from utils import *
 class Game:
     # set up the game when a game object is created
     def __init__(self):
-        # start pygame and its sound system
         pg.init()
         pg.mixer.init()
         # create the game window using the chosen size and title
@@ -35,7 +32,6 @@ class Game:
         # track whether the game and the current round are running
         self.running = True
         self.playing = True
-        # create a clock to control the frame rate
         self.clock = pg.time.Clock()
         # track the current score and the best score from earlier games
         self.score = 0
@@ -79,10 +75,10 @@ class Game:
         self.score = 0
         # use a simple shop area on the grass
         self.shop_rect = pg.Rect(96, 120, 160, 64)
-        self.shop_message = "Coal $5  Gold $10"
+        self.shop_message = "Coal $5  Gold $10  Blue ore $25"
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
-        # keep dirt and coal together for the spacebar mining check
+        # keep dirt, coal, and blue ore together for the spacebar mining check
         self.all_mineable = pg.sprite.Group()
         # create a group to keep track of the coins left on the map
         self.all_coins = pg.sprite.Group()
@@ -100,7 +96,7 @@ class Game:
                 # place coal wherever the map has a K
                 if tile == "K":
                     Coal(self, col, row)
-                # place unfinished rare ore near the bottom
+                # place rare ore near the bottom
                 if tile == "R":
                     RareOre(self, col, row)
                 # place gold inside dirt so it has to be dug out
@@ -108,7 +104,7 @@ class Game:
                     Dirt(self, col, row)
                     Coin(self, col, row)
         # create the player after the walls so it draws on top
-        # map spawning and wall collisions are adapted from Chris Cozort
+       
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == "P":
@@ -120,9 +116,8 @@ class Game:
     def run(self):
         self.playing = True
         while self.playing:
-            # limit the frame rate and measure the time between frames in seconds
+            # limit  frame rate and measure the time between frames in seconds
             self.dt = self.clock.tick(FPS) / 1000
-            # handle input, move sprites, and draw the next frame
             self.events()
 
             self.update()
@@ -161,15 +156,17 @@ class Game:
         self.all_sprites.draw(self.screen)
         # keep the counters on a dark strip above the play area
         pg.draw.rect(self.screen, BGCOLOR, (32, 32, WIDTH - 64, 56))
-        self.draw_text(f"Score:{self.score}", 20, WHITE, 100, 34)
-        self.draw_text(f"High Score:{self.high_score}", 20, WHITE, 270, 34)
-        self.draw_text(f"Gold nuggets:{self.player.coins}", 20, WHITE, 450, 34)
-        self.draw_text(f"Coal:{self.player.coal_count}", 20, WHITE, 620, 34)
+        self.draw_text(f"Score:{self.score}", 20, WHITE, 85, 34)
+        self.draw_text(f"High Score:{self.high_score}", 20, WHITE, 225, 34)
+        self.draw_text(f"Gold:{self.player.coins}", 20, WHITE, 380, 34)
+        self.draw_text(f"Coal:{self.player.coal_count}", 20, WHITE, 505, 34)
         self.draw_text(f"Money:{self.player.money}", 20, GOLD, 780, 34)
+        # show how much blue ore is in the bag
+        self.draw_text(f"Blue ore:{self.player.rare_count}", 20, (70, 210, 240), 635, 34)
         # remind the player how to move and dig
         self.draw_text("Arrow keys: move    Space: mine    E: sell at shop", 18, WHITE, WIDTH/2, 62)
         # show the total ore carried and the five-piece bag limit
-        bag_count = self.player.coins + self.player.coal_count
+        bag_count = self.player.coins + self.player.coal_count + self.player.rare_count
         self.draw_text(f"Bag:{bag_count}/{self.player.bag_limit}", 20, WHITE, 925, 36)
         # show prices or the sale result when standing at the shop
         if self.shop_rect.collidepoint(self.player.rect.center):

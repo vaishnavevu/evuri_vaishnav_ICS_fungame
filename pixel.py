@@ -19,7 +19,7 @@ screen.setup(width=520,height=520)
 screen.screensize(480, 480) #setting screen size
 t.colormode(255) #lets us use RGB values
  
-t.tracer(0) #instant pixel art
+t.tracer(0) #instant 
  
 #Each character is a pixel, and each element is a row
 map = ["WWWWWWWWWWWWWWBBBBBBBBWW",
